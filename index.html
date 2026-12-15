@@ -140,7 +140,7 @@ function toast(m,long){const t=$('#toast');t.textContent=m;t.style.display='bloc
 
 /* ===== الاتصال بالخادم ===== */
 let TOKEN=localStorage.getItem('jtok')||'';
-const EXEC='https://script.google.com/macros/s/AKfycbzGyfAy2sscT8TRGsmjidVvj5gbE-2MkvFeQmr9qAfbqMpqWOo_BzkPu_teLbtH5CZ8/exec';const APP_VER='1';
+const EXEC='https://script.google.com/macros/s/AKfycbzGyfAy2sscT8TRGsmjidVvj5gbE-2MkvFeQmr9qAfbqMpqWOo_BzkPu_teLbtH5CZ8/exec';const APP_VER='2';
 function transport(op,args){if(window.google&&google.script&&google.script.run)return new Promise((ok,bad)=>google.script.run.withSuccessHandler(ok).withFailureHandler(bad).api(TOKEN,op,args||{}));
  return fetch(EXEC,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:TOKEN,op,a:args||{}})}).then(r=>{if(!r.ok)throw new Error('الخادم ردّ برمز '+r.status);return r.text()}).then(t=>{try{return JSON.parse(t)}catch(e){throw new Error('رد غير مفهوم من الخادم')}})}
 function rpc(op,args,ms){return new Promise((res0,rej0)=>{let done=false;const tm=setTimeout(()=>{if(done)return;done=true;rej0({net:true,timeout:true,msg:'تأخر رد الخادم أكثر من '+Math.round((ms||90000)/1000)+' ثانية'})},ms||90000);const res=v=>{if(done)return;done=true;clearTimeout(tm);res0(v)},rej=e=>{if(done)return;done=true;clearTimeout(tm);rej0(e)};transport(op,args).then(r=>{if(!r)return rej({net:false,msg:'لا رد من الخادم'});if(r.ok)res(r.data);else{if(r.auth){['jtok','jD','jSL'].forEach(k=>localStorage.removeItem(k));TOKEN='';}rej({net:false,msg:r.err,auth:r.auth})}},e=>rej({net:true,msg:String(e&&e.message||e)}))})}
@@ -210,7 +210,7 @@ const pctChip=s=>{const p=pct(s);return p==null?'<span class="chip c-n">…</spa
 /* ===== الدخول ===== */
 async function viewLogin(){document.querySelector('.nav')?.remove();
  $('#app').innerHTML=`<div class="login"><img src="${LOGO_W}" alt="الشعار"><div class="box" id="lbox"><div class="hint">جارٍ التحميل…</div></div></div>`;
- let st;try{st=await rpc('status')}catch(e){$('#lbox').innerHTML=`<div class="hint">تعذّر الاتصال: ${esc(e.msg)}</div><button class="btn" onclick="viewLogin()">إعادة المحاولة</button>`;return}
+ let st;try{st=await rpc('status')}catch(e){$('#lbox').innerHTML=e.net?`<div class="hint">لا يوجد اتصال بالإنترنت.<br>تسجيل الدخول أول مرة يحتاج إنترنت، وبعده يفتح التطبيق بدونه.</div><button class="btn" onclick="viewLogin()">إعادة المحاولة</button>`:`<div class="hint">تعذّر الاتصال: ${esc(e.msg)}</div><button class="btn" onclick="viewLogin()">إعادة المحاولة</button>`;window.addEventListener('online',()=>{if(!TOKEN&&$('#lbox'))viewLogin()},{once:true});return}
  if(!st.hasAdmin){$('#lbox').innerHTML=`<h2 style="margin:0 0 4px;font-size:20px;color:var(--p)">التشغيل الأول</h2><div class="hint">حدّد كلمة سر المسؤول (6 خانات على الأقل). بعدها تحدد كلمات سر المعلمين من «الإعدادات».</div>
   <div class="field"><label>كلمة سر المسؤول</label><input id="lp" type="password"></div><div class="field"><label>أعد كتابتها</label><input id="lp2" type="password"></div>
   <button class="btn" onclick="firstAdmin()">حفظ والدخول</button>`;return}

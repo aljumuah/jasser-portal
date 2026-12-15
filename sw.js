@@ -1,6 +1,6 @@
 /* عامل الخدمة: يحفظ صفحة التطبيق والخطوط في الجوال ليفتح بدون إنترنت.
    لا يحفظ بيانات الطلاب هنا ولا يتدخل في الإرسال إلى الخادم. */
-const VER = '1';
+const VER = '2';
 const SHELL = 'shell-' + VER, FONTS = 'fonts-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
