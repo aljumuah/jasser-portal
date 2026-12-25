@@ -52,6 +52,25 @@ input,select{font-family:inherit;font-size:16px}
 .rev{display:flex;align-items:center;border:1.5px solid #cfe0e5;border-radius:10px;overflow:hidden}
 .rev button{border:0;background:#f4f8f9;width:26px;height:34px;font-size:18px;color:var(--p)}
 .rev span{width:26px;text-align:center;font-weight:600}
+.stu2{background:#fff;border:1px solid #e1ebee;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.stu2.un{border-style:dashed;border-color:#b9cdd4}
+.stu2 .r1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.stu2 .r1 b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.stu2 .r1 span{font-size:12px;color:var(--gr);flex:none}
+.stu2 .r2{display:flex;align-items:center;gap:10px;margin-top:8px}
+.at3{flex:1;display:flex;gap:6px}
+.at3 button{flex:1;height:42px;border:1.5px solid #cfe0e5;background:#fff;border-radius:10px;font-size:14px;color:#40555f;padding:0}
+.at3 button.h{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}
+.at3 button.m{background:#F4C542;border-color:#F4C542;color:#4a3600;font-weight:600}
+.at3 button.a{background:var(--r);border-color:var(--r);color:#fff;font-weight:600}
+.at3 button:disabled{opacity:.6}
+.rv2{display:flex;align-items:center;border:1.5px solid #cfe0e5;border-radius:10px;overflow:hidden;height:42px}
+.rv2 button{border:0;background:#f4f8f9;width:36px;height:42px;font-size:20px;color:var(--p)}
+.rv2 span{width:30px;text-align:center;line-height:1.05;font-weight:600}
+.rv2 span small{display:block;font-size:9px;font-weight:400;color:var(--gr)}
+.pgr{height:8px;border-radius:4px;background:#e3edf0;overflow:hidden;margin:6px 0 12px}.pgr i{display:block;height:100%;background:var(--g);border-radius:4px}
+.sum3{display:flex;gap:8px;margin:12px 0}.sum3 div{flex:1;border-radius:14px;padding:12px 6px;text-align:center}.sum3 b{display:block;font-size:26px}.sum3 span{font-size:13px}
+.rv2 button:disabled{opacity:.6}
 .rev-l{font-size:10px;color:var(--gr);text-align:center}
 .hint{font-size:12px;color:var(--gr);margin:6px 2px 10px}
 .sheet-bg{position:fixed;inset:0;background:rgba(10,30,40,.45);z-index:40;display:none}
@@ -140,7 +159,7 @@ function toast(m,long){const t=$('#toast');t.textContent=m;t.style.display='bloc
 
 /* ===== الاتصال بالخادم ===== */
 let TOKEN=localStorage.getItem('jtok')||'';
-const EXEC='https://script.google.com/macros/s/AKfycbzGyfAy2sscT8TRGsmjidVvj5gbE-2MkvFeQmr9qAfbqMpqWOo_BzkPu_teLbtH5CZ8/exec';const APP_VER='2';
+const EXEC='https://script.google.com/macros/s/AKfycbzGyfAy2sscT8TRGsmjidVvj5gbE-2MkvFeQmr9qAfbqMpqWOo_BzkPu_teLbtH5CZ8/exec';const APP_VER='3';
 function transport(op,args){if(window.google&&google.script&&google.script.run)return new Promise((ok,bad)=>google.script.run.withSuccessHandler(ok).withFailureHandler(bad).api(TOKEN,op,args||{}));
  return fetch(EXEC,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:TOKEN,op,a:args||{}})}).then(r=>{if(!r.ok)throw new Error('الخادم ردّ برمز '+r.status);return r.text()}).then(t=>{try{return JSON.parse(t)}catch(e){throw new Error('رد غير مفهوم من الخادم')}})}
 function rpc(op,args,ms){return new Promise((res0,rej0)=>{let done=false;const tm=setTimeout(()=>{if(done)return;done=true;rej0({net:true,timeout:true,msg:'تأخر رد الخادم أكثر من '+Math.round((ms||90000)/1000)+' ثانية'})},ms||90000);const res=v=>{if(done)return;done=true;clearTimeout(tm);res0(v)},rej=e=>{if(done)return;done=true;clearTimeout(tm);rej0(e)};transport(op,args).then(r=>{if(!r)return rej({net:false,msg:'لا رد من الخادم'});if(r.ok)res(r.data);else{if(r.auth){['jtok','jD','jSL'].forEach(k=>localStorage.removeItem(k));TOKEN='';}rej({net:false,msg:r.err,auth:r.auth})}},e=>rej({net:true,msg:String(e&&e.message||e)}))})}
@@ -237,7 +256,7 @@ async function pickTeacher(t,view){ST.ft=t;render();await ensureSlots(S.filter(s
 /* ===== صفحة الجمعة ===== */
 function viewFri(){if(!FRIDAYS.length){$('#app').innerHTML=header('حضور الجمعة','')+'<div class="wrap"><div class="hint">لم أجد جُمعًا في ورقة المقرئ.</div></div>';return}
  const f=FRIDAYS[ST.fri],k=iso(f);ST.att[k]=ST.att[k]||{};ST.rev[k]=ST.rev[k]||{};
- const list=viewStudents(),ed=editable(f),tk=ST.admin?ST.ft:ST.user;const present=list.filter(s=>ST.att[k][s.id]==='حاضر').length;
+ const list=viewStudents(),ed=editable(f),tk=ST.admin?ST.ft:ST.user;const present=list.filter(s=>ST.att[k][s.id]==='حاضر').length,needL=list.filter(s=>!isRev(s)),needN=needL.length,doneN=needL.filter(s=>ST.att[k][s.id]).length;
  const prev=FRIDAYS.slice(ST.fri+1,ST.fri+4).map(iso);const abs3=prev.length===3?list.filter(s=>!isRev(s)&&prev.every(x=>ST.att[x]?.[s.id]==='غائب')):[];
  const noRev=prev[0]?list.filter(s=>ST.rev[prev[0]]?.[s.id]===0):[];
  const saved=ST.saved[k+'|'+tk];
@@ -248,16 +267,23 @@ function viewFri(){if(!FRIDAYS.length){$('#app').innerHTML=header('حضور ال
  ${ed?'':`<div class="lockb">🔒 هذه الجمعة مقفلة للتعديل: المعلم يعدّل الشهر الحالي، والشهر الماضي إلى يوم 15 من الشهر الجديد. وما قبل ذلك يعدّله المسؤول.</div>`}
  ${abs3.length||noRev.length?`<div class="alert">⚠️ <b>تنبيهات المتابعة</b>${abs3.length?`<div>غاب 3 جُمع متتالية: ${abs3.map(s=>esc(s.name)).join('، ')}</div>`:''}${noRev.length?`<div>لم يراجع الأسبوع الماضي: ${noRev.map(s=>esc(s.name)).join('، ')}</div>`:''}</div>`:''}
  ${saved?`<div class="demo">رُصدت هذه الجمعة (${esc(saved)}). أي تعديل يُحفظ فورًا.</div>`:''}
- <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px"><span>${ST.admin?'طلاب المقرئ':'طلابي'}: <b>${list.length}</b></span><span>الحاضرون: <b style="color:var(--g)">${present}</b></span></div>
+ <div style="display:flex;justify-content:space-between;font-size:13px"><span>رُصد <b>${doneN}</b> من <b>${needN}</b></span><span>الحاضرون: <b style="color:var(--g)">${present}</b></span></div><div class="pgr"><i style="width:${needN?doneN/needN*100:0}%"></i></div>
  ${list.map(s=>{const a=ST.att[k][s.id]||'',cls=a==='حاضر'?'h':a==='مستأذن'?'m':'a',r=ST.rev[k][s.id]??0;
- return `<div class="stu"><div class="nm" onclick="openPlan(${s.id})"><b>${esc(s.name)}</b><span>${isRev(s)?'<span class="chip c-b">مراجعة فقط</span>':`${esc(s.plan)} • ${pctChip(s)}`}</span></div>
- <div><div class="rev-l">المراجعة</div><div class="rev"><button ${ed?'':'disabled'} onclick="setRev(${s.id},1)">+</button><span>${r}</span><button ${ed?'':'disabled'} onclick="setRev(${s.id},-1)">−</button></div></div>
- ${isRev(s)?'<div style="width:92px;text-align:center;font-size:11px;color:var(--gr)">لا حضور عليه</div>':`<select ${ed?'':'disabled'} class="att ${cls}" onchange="setAtt(${s.id},this.value)">${a?'':'<option selected>غائب</option>'}<option ${a==='حاضر'?'selected':''}>حاضر</option>${a?`<option ${a==='غائب'?'selected':''}>غائب</option>`:''}<option ${a==='مستأذن'?'selected':''}>مستأذن</option></select>`}</div>`}).join('')}
- <div class="hint">كل طالب «غائب» تلقائيًا إلى أن يختار له المعلم «حاضر» أو «مستأذن». المراجعة = عدد الأيام (0–7). كل تغيير يُحفظ فورًا في جدول البيانات.</div>
+ const B=(v,c)=>`<button ${ed?'':'disabled'} class="${a===v?c:''}" onclick="setAtt(${s.id},'${v}')">${v}</button>`;
+ return `<div class="stu2 ${a||isRev(s)?'':'un'}"><div class="r1" onclick="openPlan(${s.id})"><b>${esc(s.name)}</b><span>${isRev(s)?'<span class="chip c-b">مراجعة فقط</span>':`${esc(s.plan)} • ${pctChip(s)} ‹`}</span></div>
+ <div class="r2">${isRev(s)?'<div style="flex:1;font-size:12px;color:var(--gr)">لا حضور عليه</div>':`<div class="at3">${B('حاضر','h')}${B('مستأذن','m')}${B('غائب','a')}</div>`}
+ <div class="rv2"><button ${ed?'':'disabled'} onclick="setRev(${s.id},1)">+</button><span>${r}<small>مراجعة</small></span><button ${ed?'':'disabled'} onclick="setRev(${s.id},-1)">−</button></div></div></div>`}).join('')}
+ <div class="hint">المراجعة = عدد الأيام (0–7). كل ضغطة تُحفظ فورًا. ومن لم تختر له شيئًا يُسجَّل «غائب» عند إنهاء الرصد.</div>
  ${!ST.admin?`<button class="btn sec" style="margin-bottom:8px" onclick="addForm(true)">➕ طلب إضافة طالب جديد</button>`:''}
- ${ed?`<button class="btn" onclick="saveFri()">${saved?'تم رصد الجمعة ✓ (رصد مرة أخرى)':'إنهاء رصد الجمعة'}</button>`:''}</div>`}
+ ${ed?`<button class="btn" onclick="askFri()">${saved?'تم رصد الجمعة ✓ (رصد مرة أخرى)':'إنهاء رصد الجمعة'}</button>`:''}</div>`}
 function setAtt(sid,v){const f=FRIDAYS[ST.fri],k=iso(f);if(!editable(f))return;ST.att[k][sid]=v;enqueue('setAtt',{id:sid,iso:k,v});render()}
 function setRev(sid,d){const f=FRIDAYS[ST.fri],k=iso(f);if(!editable(f))return;const v=Math.max(0,Math.min(7,(ST.rev[k][sid]||0)+d));if(v===(ST.rev[k][sid]||0)&&ST.rev[k][sid]!==undefined)return;ST.rev[k][sid]=v;enqueue('setRev',{id:sid,iso:k,v});render()}
+function askFri(){const f=FRIDAYS[ST.fri],k=iso(f),l=viewStudents().filter(s=>!isRev(s)),A=ST.att[k]||{},n=v=>l.filter(s=>A[s.id]===v).length,un=l.filter(s=>!A[s.id]);
+ $('#sheet').innerHTML=`<div class="grip"></div><h3 style="margin:0">إنهاء رصد جمعة ${hij(f)}</h3><div class="hint">راجع الأعداد قبل التأكيد</div>
+ <div class="sum3"><div style="background:var(--gb);color:var(--g)"><b>${n('حاضر')}</b><span>حاضر</span></div><div style="background:var(--yb);color:var(--y)"><b>${n('مستأذن')}</b><span>مستأذن</span></div><div style="background:var(--rb);color:var(--r)"><b>${n('غائب')+un.length}</b><span>غائب</span></div></div>
+ ${un.length?`<div class="alert">⚠️ <b>${un.length} لم تختر لهم شيئًا، وسيُسجَّلون غائبين:</b><div style="margin-top:4px;line-height:1.8">${un.map(s=>esc(s.name)).join('، ')}</div></div>`:'<div class="demo">اخترت لكل الطلاب.</div>'}
+ <button class="btn" onclick="closeSheet();saveFri()">تأكيد الرصد</button><div style="height:8px"></div><button class="btn sec" onclick="closeSheet()">رجوع للتعديل</button>`;
+ $('#sbg').style.display='block';$('#sheet').style.display='block';$('#sheet').scrollTop=0}
 function saveFri(){const f=FRIDAYS[ST.fri],k=iso(f),tk=ST.admin?ST.ft:ST.user;let ab=0;viewStudents().filter(s=>!isRev(s)).forEach(s=>{if(!ST.att[k][s.id]){ST.att[k][s.id]='غائب';ab++}});
  ST.saved[k+'|'+tk]='الآن';enqueue('saveFri',{t:tk,iso:k});render();toast(`رُصدت الجمعة ✓ (${ab} غائب)`)}
 
@@ -296,12 +322,14 @@ async function openPlan(sid,keep){OPEN=sid;T=null;const s=SID(sid);if(!SL[sid]){
  <h3 style="font-size:15px;margin:10px 0 6px">أوجه هذه الجمعة <span class="hint">(${hij(fr)})</span></h3>
  <div class="faces">${tiles(s,show)}${show.length?'':'<div class="hint" style="grid-column:span 5">لا توجد أوجه متبقية في الخطة 🎉</div>'}${ps.some(x=>!x.done&&!showIdx.includes(x.i))?`<div class="face addf" onclick="EXTRA['${ek}']=(EXTRA['${ek}']||0)+1;openPlan(${s.id})">＋ وجه</div>`:''}</div>
  <div class="hint">اضغط على الخانة لوضع ✓، ويُكتب لها تاريخ الجمعة المختارة في ورقة الطالب. إزالة ✓ مسموحة في نفس اليوم فقط.</div>
- <details ${keep?'open':''}><summary style="font-weight:600;font-size:15px;padding:8px 0;cursor:pointer">الخطة كاملة حسب الأجزاء</summary>
+ <button class="btn sec" style="padding:11px;font-size:15px;margin-top:10px;border-color:var(--g);color:var(--g)" onclick="sendRes(${s.id})">إرسال نتيجته واتساب</button><details ${keep?'open':''}><summary style="font-weight:600;font-size:15px;padding:8px 0;cursor:pointer">الخطة كاملة حسب الأجزاء</summary>
  ${Object.keys(groups).sort((a,b)=>a-b).map(j=>{const g=groups[j],gd=g.filter(x=>!x.test&&x.done).length,gn=g.filter(x=>!x.test).length;return `<div class="juz"><h4><span>الجزء ${j} <span class="hint">(${gd}/${gn})</span></span></h4><div class="faces">${tiles(s,g)}</div></div>`}).join('')||'<div class="hint">لا توجد أوجه مكتوبة في ورقة الطالب بعد.</div>'}</details>
  ${extras.length?`<h3 style="font-size:15px;margin:12px 0 6px">أوجه من خارج الخطة <span class="hint">(تُحسب في حفظ الشهر)</span></h3><div class="faces">${extras.map(x=>slotTile(s,x)).join('')}</div>`:''}
  ${testsOf(s.id)}${ST.admin?`<button class="btn sec" style="margin-top:12px" onclick="openStu(${s.id})">⚙️ إدارة الطالب (البيانات، الخطة، النقل، الفصل)</button>`:reqBox(s)}`;
  $('#sbg').style.display='block';$('#sheet').style.display='block'}
 function testsOf(sid){const t=ST.tests.filter(x=>x.sid===sid);if(!t.length)return'';return `<h3 style="font-size:15px">الاختبارات</h3>`+t.map(x=>`<div class="stu"><div class="nm"><b>${esc(x.scope)}</b><span>${esc(x.date)} • ${esc(x.by)}</span></div><span class="chip ${x.pass?'c-g':'c-r'}">${x.avg}/10 • ${x.pass?'ناجح':'راسب'}</span><span class="hint" style="margin:0 6px">(${x.s1} و${x.s2})</span></div>`).join('')}
+function sendRes(sid){const s=SID(sid),f=FRIDAYS[ST.fri],w=weekStats(s,f),a=ST.att[iso(f)]?.[sid];
+ wa(`السلام عليكم ${s.name}\nنتيجتك في حلقة جامع الجاسر – جمعة ${hij(f)}:\n• الحضور: ${a||'لم يُرصد'}\n• الحفظ: ${w.mem} من ${s.weekly} أوجه\n• المراجعة: ${w.rev} من 7 أيام\n• المنجز من خطة «${s.plan}»: ${pct(s)}٪\nزادك الله توفيقًا`,s.phone)}
 function reqBox(s){const pr=ST.requests.filter(x=>x.sid===s.id&&x.status==='بانتظار');
  return `<details style="margin-top:12px"><summary style="font-weight:600;font-size:15px;padding:8px 0;cursor:pointer">طلب للمسؤول بخصوص الطالب</summary>
  ${pr.map(x=>`<div class="demo">⏳ طلب «${esc(x.type)}»${x.det.to?' إلى '+esc(x.det.to):''} بانتظار موافقة المسؤول.</div>`).join('')}
@@ -399,7 +427,7 @@ function saveRec(){const s=SID(R.sid),a=+$('#fa').value,b=+$('#fb').value;if(!a|
 let RF='الكل',RP={mode:'w',fri:null,month:null};
 const MNAMES=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
 function recordedBy(k,t){if(ST.saved[k+'|'+t])return ST.saved[k+'|'+t];return S.some(s=>s.t===t&&ST.att[k]?.[s.id])?'✓':''}
-function lastSaved(){const i=FRIDAYS.findIndex(f=>TEACHERS.every(t=>recordedBy(iso(f),t)));return i<0?0:i}
+function lastSaved(){const i=FRIDAYS.findIndex(f=>ST.admin?TEACHERS.some(t=>recordedBy(iso(f),t)):recordedBy(iso(f),ST.user));return i<0?0:i}
 function weekStats(s,f){const k=iso(f),a=ST.att[k]?.[s.id],lo=iso(new Date(f.getTime()-6*864e5));
  const mem=(SL[s.id]?.slots||[]).filter(x=>x.done&&x.date>=lo&&x.date<=k&&!x.test).reduce((q,x)=>q+x.faces.length,0);
  return {att:a==='حاضر'?1:0,ex:a==='مستأذن'?1:0,rev:ST.rev[k]?.[s.id]||0,mem,memP:s.weekly?Math.min(100,Math.round(mem/s.weekly*100)):0}}
@@ -424,7 +452,7 @@ async function viewRep(){if(RP.fri==null)RP.fri=lastSaved();const months=[...new
  <span class="badge">ترتيب الطلاب حسب الحفظ</span><div style="height:8px"></div>
  <table><tr><th>الطالب</th><th>حضور</th><th>حفظ<br><small>وجه</small></th><th>مراجعة<br><small>${RP.mode==='w'?'أيام':'أيام'}</small></th><th>الخطة</th></tr>
  ${st.sort((a,b)=>b.memP-a.memP||(b.p||0)-(a.p||0)).map(x=>`<tr><td>${esc(x.s.name)}${ST.admin?`<br><small style="color:var(--gr)">${esc(x.s.t)}</small>`:''}</td><td>${isRev(x.s)?'<span class="chip c-b">مراجعة فقط</span>':RP.mode==='w'?(x.att?'حاضر':x.ex?'<span style="color:var(--y)">مستأذن</span>':'<span style="color:var(--r)">غائب</span>'):`${x.att}/${n}${x.ex?`<br><small style="color:var(--y)">${x.ex} مستأذن</small>`:''}`}</td><td><span class="chip ${chipCls(x.memP)}">${x.mem}</span></td><td>${x.rev}${RP.mode==='w'?'/7':''}</td><td>${x.p==null?'—':x.p+'٪'}</td></tr>`).join('')}</table>
- <div class="hint">${RP.mode==='m'?'أرقام الشهر (الحضور والحفظ ومرات المراجعة) مأخوذة من مجاميع ورقة المقرئ نفسها. ':''}لون خانة الحفظ حسب المقدار الأسبوعي للطالب: أخضر 80٪ فأكثر، أصفر 60–79٪، أحمر أقل، رمادي لا إنجاز مسجّل. «مستأذن» لا يُحسب غيابًا.</div></div></div>`}
+ <div class="hint">${RP.mode==='m'?'أرقام الشهر محسوبة من رصد الجُمع في قاعدة البيانات. ':''}لون خانة الحفظ حسب المقدار الأسبوعي للطالب: أخضر 80٪ فأكثر، أصفر 60–79٪، أحمر أقل، رمادي لا إنجاز مسجّل. «مستأذن» لا يُحسب غيابًا.</div></div></div>`}
 async function shareImg(){toast('جارٍ تجهيز الصورة…');try{if(!window.html2canvas)await new Promise((r,j)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';sc.onload=r;sc.onerror=j;document.head.appendChild(sc)});
  const c=await html2canvas($('#repBox'),{scale:2,backgroundColor:'#ffffff'});
  c.toBlob(async b=>{const f=new File([b],'تقرير-الجاسر.png',{type:'image/png'});
@@ -433,13 +461,15 @@ async function shareImg(){toast('جارٍ تجهيز الصورة…');try{if(!w
 
 /* ===== المتابعة (المسؤول) ===== */
 let MF=0;
-function viewMon(){const f=FRIDAYS[MF];if(!f){$('#app').innerHTML=header('المتابعة','')+'<div class="wrap"></div>';return}const k=iso(f);const rows=TEACHERS.map(t=>({t,n:S.filter(s=>s.t===t).length,sv:recordedBy(k,t)}));const miss=rows.filter(r=>!r.sv).length;
+function wa(txt,ph){let n=String(ph||'').replace(/\D/g,'');if(n.startsWith('05'))n='966'+n.slice(1);window.open('https://wa.me/'+(n.length>=11?n:'')+'?text='+encodeURIComponent(txt),'_blank')}
+function remind(t,k){wa(`السلام عليكم ${t}\nلم يُرصد حضور حلقتك لجمعة ${hij(dOf(k))} حتى الآن. نأمل رصده من تطبيق بوابة المعلم:\nhttps://aljumuah.github.io/jasser-portal/\nجزاك الله خيرًا`)}
+function viewMon(){const f=FRIDAYS[MF];if(!f){$('#app').innerHTML=header('المتابعة','')+'<div class="wrap"></div>';return}const k=iso(f);const cn=(t,v)=>S.filter(s=>s.t===t&&ST.att[k]?.[s.id]===v).length;const rows=TEACHERS.map(t=>({t,n:S.filter(s=>s.t===t).length,sv:recordedBy(k,t),p:cn(t,'حاضر'),ab:cn(t,'غائب'),ex:cn(t,'مستأذن')}));const miss=rows.filter(r=>!r.sv).length;
  const pend=ST.requests.filter(x=>x.status==='بانتظار');
  $('#app').innerHTML=header('المتابعة','جامع الجاسر')+`<div class="wrap">
  <div class="field"><label>الجمعة</label><select onchange="MF=+this.value;viewMon()">${FRIDAYS.slice(0,8).map((d,i)=>`<option value="${i}" ${i===MF?'selected':''}>جمعة ${hij(d)}</option>`).join('')}</select></div>
  <div class="kpis"><div class="kpi"><b style="color:var(--g)">${rows.length-miss}</b><span>رصدوا</span></div><div class="kpi" style="border-color:var(--r)"><b style="color:var(--r)">${miss}</b><span>لم يرصدوا</span></div></div>
- <span class="badge">من لم يرصد</span><div style="height:8px"></div>
- ${rows.sort((a,b)=>!!a.sv-!!b.sv).map(r=>`<div class="stu"><div class="nm"><b>${esc(r.t)}</b><span>${r.n} طالبًا</span></div><span class="chip ${r.sv?'c-g':'c-r'}">${r.sv?'✓ رصد'+(r.sv!=='✓'?' '+esc(r.sv):''):'✗ لم يرصد'}</span></div>`).join('')}
+ <span class="badge">حالة الحلقات</span><div style="height:8px"></div>
+ ${rows.sort((a,b)=>!!a.sv-!!b.sv).map(r=>`<div class="stu"><div class="nm"><b>${esc(r.t)}</b><span>${r.sv?`حاضر ${r.p} • غائب ${r.ab}${r.ex?' • مستأذن '+r.ex:''} (من ${r.n})`:`${r.n} طالبًا`}</span></div>${r.sv?`<span class="chip c-g">✓ رصد${r.sv!=='✓'?' '+esc(r.sv):''}</span>`:`<button class="tbtn" style="background:#1E7B45;padding:9px 12px;font-size:13px" onclick="remind('${jsq(r.t)}','${k}')">تذكير واتساب</button>`}</div>`).join('')}
  <div style="height:10px"></div><span class="badge">طلبات المعلمين</span><div style="height:8px"></div>
  ${pend.length?pend.map(x=>`<div class="card"><span class="badge">${esc(x.type)}</span> <b>${esc(x.name)}</b><div class="hint" style="margin:4px 0 8px">${x.det.to?'إلى '+esc(x.det.to)+' • ':''}${x.det.data?`${esc(x.det.data.plan)} • ${esc(x.det.data.teacher)} • `:''}طلبه ${esc(x.by)} ${esc(x.t)}${x.det.note?`<br>«${esc(x.det.note)}»`:''}</div>
   <div style="display:flex;gap:8px"><button class="btn" style="padding:9px" onclick="decide('${x.rid}',1)">موافقة</button><button class="btn sec" style="padding:9px" onclick="decide('${x.rid}',0)">رفض</button></div></div>`).join(''):'<div class="hint">لا توجد طلبات.</div>'}
@@ -513,7 +543,7 @@ async function viewSet(){const pw=D.pw||{};
  <div style="height:16px"></div><span class="badge">سجل التعديلات</span><div class="hint">آخر 150 تعديلًا: من، ومتى، وماذا. السجل كاملًا في ورقة «سجل التعديلات».</div>
  <div id="aud"><div class="hint">جارٍ التحميل…</div></div></div>`;
  try{AUD=await rpc('audit')}catch(e){AUD=[]}if(ST.tab!=='set')return;
- $('#aud').innerHTML=`<table><tr><th>الوقت</th><th>بواسطة</th><th>التعديل</th></tr>${AUD.map(a=>`<tr><td>${esc(a.t)}</td><td>${esc(a.by)}</td><td style="text-align:right">${esc(a.desc)}</td></tr>`).join('')}</table>`}
+ $('#aud').innerHTML=`<table><tr><th>الوقت</th><th>بواسطة</th><th>التعديل</th></tr>${AUD.map(a=>`<tr><td style="white-space:nowrap;direction:ltr;font-size:12px">${esc(String(a.t).slice(0,10))}<br>${esc(String(a.t).slice(11,16))}</td><td>${esc(a.by)}</td><td style="text-align:right">${esc(a.desc)}</td></tr>`).join('')}</table>`}
 async function setPw(name,inp){const v=$('#'+inp).value.trim();if(v.length<4)return toast('4 خانات على الأقل');try{const r=await call('setPw',{name,pw:v});D.pw=r.list;toast('حُفظت كلمة السر ✓');viewSet()}catch(e){}}
 
 /* ===== البدء ===== */
